@@ -14,7 +14,7 @@ DocsIA est public et anonyme : la sécurité repose sur la **limitation des abus
 | M6 | Devinette/vol d'un `conversationId` | Lecture d'une conversation | UUID v4 aléatoire, jamais dans des logs d'accès (`POST` + corps), expiration |
 | M7 | Accès non autorisé à l'administration | Ingestion malveillante, coût | Clé d'API, désactivée par défaut, non exposée publiquement, comparaison à temps constant |
 | M8 | Fuite de secrets (clé Gemini, mots de passe) | Compromission | Variables d'environnement, `.env` ignoré, secrets GitHub, scan de secrets en CI |
-| M9 | Dépendances vulnérables | Compromission | Dependabot, CodeQL, scan d'images |
+| M9 | Dépendances vulnérables | Compromission | Dependabot, scan d'images (analyse statique CodeQL envisagée plus tard) |
 | M10 | Déni de service applicatif | Indisponibilité | Rate limiting, timeouts, limites de taille de requête, threads virtuels, limites de ressources des conteneurs |
 | M11 | Injection SQL | Compromission des données | Requêtes paramétrées (JPA / filtres Spring AI), jamais de concaténation |
 | M12 | Divulgation d'informations techniques | Reconnaissance | `ProblemDetail` génériques en 500, pas de stack trace, Actuator restreint |
