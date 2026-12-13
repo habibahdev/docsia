@@ -1,0 +1,58 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: docsia-db
+    environment:
+      POSTGRES_DB: docsia
+      POSTGRES_USER: ${DB_USER:-docsia}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-docsia}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"          # local uniquement ; à retirer en production
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-docsia} -d docsia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: docsia-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/docsia
+      DB_USER: ${DB_USER:-docsia}
+      DB_PASSWORD: ${DB_PASSWORD:-docsia}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_CHAT_MODEL: ${GEMINI_CHAT_MODEL:-gemini-2.5-flash}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      DOCSIA_ADMIN_KEY: ${DOCSIA_ADMIN_KEY:-}
+      DOCSIA_CORS_ORIGINS: ${DOCSIA_CORS_ORIGINS:-http://localhost:4200}
+      DOCSIA_INGESTION_SCHEDULER: ${DOCSIA_INGESTION_SCHEDULER:-false}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+
+  frontend:
+    profiles: ["frontend"]              # activé quand le projet Angular existera
+    build: ./frontend
+    container_name: docsia-frontend
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"                       # Angular compilé, servi par Nginx
+    restart: unless-stopped
+
+volumes:
+  pgdata:
