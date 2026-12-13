@@ -141,7 +141,10 @@
 				<version>${spotless.version}</version>
 				<configuration>
 					<java>
-						<googleJavaFormat/>
+						<googleJavaFormat>
+							<version>1.35.0</version>
+							<style>GOOGLE</style>
+						</googleJavaFormat>
 						<removeUnusedImports/>
 					</java>
 				</configuration>

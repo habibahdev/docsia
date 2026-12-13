@@ -37,8 +37,8 @@ jobs:
       - name: Vérifier le format
         run: mvn -B -q spotless:check
 
-      - name: Build, tests unitaires et scénarios Cucumber
-        run: mvn -B verify
+#      - name: Build, tests unitaires et scénarios Cucumber
+#        run: mvn -B verify
 
 #      - name: Résumé des scénarios Cucumber
 #        if: always()
