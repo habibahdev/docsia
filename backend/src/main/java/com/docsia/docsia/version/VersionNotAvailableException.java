@@ -7,11 +7,11 @@ public class VersionNotAvailableException extends DomainException {
   private final List<String> availableVersions;
 
   public VersionNotAvailableException(
-      String technology, String requested, List<String> availableVresions) {
+      String technology, String requested, List<String> availableVersions) {
     super(
         "version-not-available",
         "La version « %s » de %s n'est pas disponible.".formatted(requested, technology));
-    this.availableVersions = List.copyOf(availableVresions);
+    this.availableVersions = List.copyOf(availableVersions);
   }
 
   public List<String> getAvailableVersions() {

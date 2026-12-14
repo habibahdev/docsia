@@ -58,23 +58,16 @@ public class Message {
   }
 
   public static Message assistant(
-      Conversation conversation,
-      String content,
-      String sourcesJson,
-      String technologySlug,
-      String version,
-      boolean answered,
-      int latencyMs,
-      Instant now) {
+      Conversation conversation, String content, MetadataResponse metadata, Instant now) {
     Message m = new Message();
     m.conversation = Objects.requireNonNull(conversation, "conversation");
     m.role = MessageRole.ASSISTANT;
     m.content = Objects.requireNonNull(content, "content");
-    m.sources = sourcesJson;
-    m.technologySlug = technologySlug;
-    m.version = version;
-    m.answered = answered;
-    m.latencyMs = latencyMs;
+    m.sources = metadata.sourcesJson();
+    m.technologySlug = metadata.technologySlug();
+    m.version = metadata.version();
+    m.answered = metadata.answered();
+    m.latencyMs = metadata.latencyMs();
     m.createdAt = Objects.requireNonNull(now, "now");
     return m;
   }

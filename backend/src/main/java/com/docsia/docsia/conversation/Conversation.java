@@ -29,7 +29,7 @@ public class Conversation {
   @Column(name = "last_activity_at", nullable = false)
   private Instant lastActivityAt;
 
-  @Column(name = "expired_at", nullable = false)
+  @Column(name = "expires_at", nullable = false)
   private Instant expiresAt;
 
   protected Conversation() {}
@@ -50,7 +50,7 @@ public class Conversation {
   }
 
   public boolean isExpiredAt(Instant now) {
-    return now.isAfter(expiresAt);
+    return !now.isBefore(expiresAt);
   }
 
   /** Mémorise la portée choisie : le visiteur n'a pas à la répéter. */

@@ -1,21 +1,23 @@
 package com.docsia.docsia.version;
 
+import java.math.BigInteger;
 import java.util.Comparator;
 
 /** Numéro de version comparable numériquement : 4.10 > 4.9. */
-public record VersionNumber(int major, int minor, int patch) implements Comparable<VersionNumber> {
+public record VersionNumber(BigInteger major, BigInteger minor, BigInteger patch)
+    implements Comparable<VersionNumber> {
   private static final Comparator<VersionNumber> ORDER =
-      Comparator.comparingInt(VersionNumber::major)
-          .thenComparingInt(VersionNumber::minor)
-          .thenComparingInt(VersionNumber::patch);
+      Comparator.comparing(VersionNumber::major)
+          .thenComparing(VersionNumber::minor)
+          .thenComparing(VersionNumber::patch);
 
   public static VersionNumber parse(String version) {
     VersionPolicy.requireStable(version);
     String[] parts = version.split("\\.");
     return new VersionNumber(
-        Integer.parseInt(parts[0]),
-        parts.length > 1 ? Integer.parseInt(parts[1]) : 0,
-        parts.length > 2 ? Integer.parseInt(parts[2]) : 0);
+        new BigInteger(parts[0]),
+        parts.length > 1 ? new BigInteger(parts[1]) : BigInteger.ZERO,
+        parts.length > 2 ? new BigInteger(parts[2]) : BigInteger.ZERO);
   }
 
   @Override
