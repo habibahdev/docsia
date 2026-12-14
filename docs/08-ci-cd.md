@@ -23,7 +23,7 @@ Fichiers dans `.github/workflows/`.
 
 | Fichier | Déclencheur | Contenu | Bloquant | Statut |
 |---|---|---|---|---|
-| `backend-ci.yml` | PR et push sur `main`, si `backend/**` change | Java 21, cache Maven, `spotless:check`, `mvn verify` (tests + **scénarios Cucumber**), résumé et artefacts de rapports | oui (`build-and-test`) | ✅ fourni |
+| `backend-ci.yml` | PR et push sur `main`, si `backend/**` change | Java 21, cache Maven, `spotless:check`, `mvn verify` (tests + **scénarios Cucumber** + couverture JaCoCo), analyse **SonarQube Cloud** avec attente du Quality Gate, résumé et artefacts de rapports | oui (`build-and-test`) | ✅ fourni |
 | `pr-title.yml` | PR (ouverture, édition, push) | Titre au format Conventional Commits | oui (`conventional-title`) | ✅ fourni |
 | `frontend-ci.yml` | PR et push, si `frontend/**` change | `npm ci`, `ng lint`, `ng test` (sans interface), `ng build` en production | oui | ⏳ phase 5 |
 | `docker-build.yml` | Push sur `main` et tags `v*` | Build des images, scan de vulnérabilités, publication sur GHCR | non | ⏳ phase 6 |
@@ -58,6 +58,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: backend-ci-${{ github.ref }}
@@ -66,12 +67,16 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # historique complet : nécessaire à Sonar pour détecter le code nouveau
 
       - uses: actions/setup-java@v4
         with:
@@ -102,6 +107,35 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Vérifier la présence du token Sonar
+        id: sonar
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache SonarQube
+        if: steps.sonar.outputs.enabled == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.sonar/cache
+          key: sonar-${{ runner.os }}
+          restore-keys: sonar-${{ runner.os }}
+
+      # Ignoré quand le secret est absent (PR de forks, PR Dependabot)
+      - name: Analyse SonarQube et Quality Gate
+        if: steps.sonar.outputs.enabled == 'true'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          mvn -B
+          org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar
+          -Dsonar.qualitygate.wait=true
+
       - name: Publier les rapports Cucumber
         if: always()
         uses: actions/upload-artifact@v4
@@ -110,12 +144,14 @@ jobs:
           path: backend/target/cucumber-reports/
           if-no-files-found: warn
 
-      - name: Publier les rapports de tests
+      - name: Publier les rapports de tests et de couverture
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: surefire-reports
-          path: backend/target/surefire-reports/
+          name: test-and-coverage-reports
+          path: |
+            backend/target/surefire-reports/
+            backend/target/site/jacoco/
           if-no-files-found: warn
 ```
 
@@ -194,6 +230,16 @@ updates:
 ```
 
 Les montées de version de **Spring Boot** et de **Spring AI** sont à traiter ensemble et à la main (le BOM Spring AI doit rester compatible avec la version de Spring Boot) : ne pas fusionner automatiquement.
+
+### 2.4 Qualité du code (SonarQube Cloud)
+
+- L'analyse tourne dans `backend-ci` après `mvn verify` : elle réutilise classes, tests et couverture JaCoCo, sans relancer les tests.
+- `-Dsonar.qualitygate.wait=true` : le job échoue si le **Quality Gate** n'est pas respecté (gate « Sonar way » : couverture et duplication du **code nouveau**, aucun nouveau bug ni nouvelle faille). Le check `build-and-test` bloque alors le merge.
+- Secret requis : `SONAR_TOKEN`. Sans lui (PR de forks, PR Dependabot), l'étape est ignorée : le check reste vert, mais l'analyse n'a pas eu lieu.
+- « Automatic Analysis » est **désactivée** côté Sonar (incompatible avec l'analyse CI).
+- Les exclusions de couverture sont dans le `pom.xml` (`sonar.coverage.exclusions`).
+- Sonar complète Copilot et la revue humaine : il détecte bugs, failles, duplication et code smells ; il ne vérifie pas les règles métier (Cucumber) ni les choix d'architecture.
+- Le secret n'est jamais lu dans un if (GitHub l'interdit) : une étape publie un indicateur (steps.sonar.outputs.enabled) et le token n'est exposé qu'aux étapes qui en ont besoin, pas à mvn verify
 
 ## 3. Revue de code GitHub Copilot
 

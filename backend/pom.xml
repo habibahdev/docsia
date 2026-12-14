@@ -27,6 +27,11 @@
 		<spring-ai.version>2.0.3</spring-ai.version>
 		<jsoup.version>1.21.2</jsoup.version>
 		<spotless.version>2.46.1</spotless.version>
+		<jacoco.version>0.8.13</jacoco.version>
+		<sonar.organization>habibahdev-1</sonar.organization>
+		<sonar.projectKey>habibahdev_docsia</sonar.projectKey>
+		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
+		<sonar.coverage.exclusions>**/DocsiaApplication.java,**/config/**</sonar.coverage.exclusions>
 	</properties>
 
 	<dependencies>
@@ -148,6 +153,26 @@
 						<removeUnusedImports/>
 					</java>
 				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>

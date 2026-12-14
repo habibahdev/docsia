@@ -306,7 +306,8 @@ Spring Boot 4.1.3 (parent), Java 21, Spring AI 2.0.3 (BOM).
 | Doubles HTTP pour tests | WireMock | Phase 3 |
 | Scénarios d'intégration | `cucumber-spring` | Phase 3 |
 | Métriques Prometheus | `micrometer-registry-prometheus` (puis exposer `prometheus` dans Actuator) | Phase 6 |
-| Couverture | plugin JaCoCo, `maven-failsafe-plugin` | Phase 6 |
+|Couverture | jacoco-maven-plugin | ✅ en place|
+| Analyse qualité | SonarQube Cloud (propriétés sonar.* du pom, secret SONAR_TOKEN) | ✅ en place |
 
 Points à contrôler au premier build :
 - si `spring-boot-starter-flyway` ne résout pas, utiliser `org.flywaydb:flyway-core` ;
