@@ -46,7 +46,9 @@ jobs:
           restore-keys: sonar-${{ runner.os }}
 
       - name: Analyse SonarQube et Quality Gate
-        if: env.SONAR_TOKEN != ''
+        if: secrets.SONAR_TOKEN != ''
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
           mvn -B
           org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
