@@ -120,7 +120,7 @@ jobs:
         if: env.SONAR_TOKEN != ''
         run: >
           mvn -B
-          org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar
+          org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
           -Dsonar.qualitygate.wait=true
 
       - name: Publier les rapports Cucumber
