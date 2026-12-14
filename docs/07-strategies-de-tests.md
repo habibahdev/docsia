@@ -186,7 +186,7 @@ Déjà dans le `pom.xml` :
 | `spring-boot-testcontainers`, `testcontainers-junit-jupiter`, `testcontainers-postgresql` | Base PostgreSQL/pgvector réelle en test |
 | `cucumber-bom` + `cucumber-java` + `cucumber-junit-platform-engine` | BDD |
 | `junit-platform-suite` | Point d'entrée `RunCucumberTest` |
-| `assertj-core`, `jacoco-maven-plugin`| Assertions |
+| `assertj-core` | Assertions |
 | `spotless-maven-plugin` | Format (hors cycle de build, lancé à la main et en CI) |
 
 À ajouter plus tard : WireMock (phase 3), `cucumber-spring` (scénarios d'intégration), maven-failsafe-plugin (phase 6), et ajoute jacoco-maven-plugin.
