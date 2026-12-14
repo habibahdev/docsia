@@ -1,4 +1,4 @@
-name: Backend CI
+name: backend-ci
 
 on:
   pull_request:
@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: backend-ci-${{ github.ref }}
@@ -21,12 +22,16 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # historique complet : nécessaire à Sonar pour détecter le code nouveau
 
       - uses: actions/setup-java@v4
         with:
@@ -37,53 +42,69 @@ jobs:
       - name: Vérifier le format
         run: mvn -B -q spotless:check
 
+      - name: Build, tests unitaires et scénarios Cucumber
+        run: mvn -B verify
+
+      - name: Résumé des scénarios Cucumber
+        if: always()
+        run: |
+          {
+            echo "## Scénarios Cucumber"
+            if [ -f target/cucumber-reports/cucumber.xml ]; then
+              tests=$(grep -o 'tests="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
+              failures=$(grep -o 'failures="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
+              skipped=$(grep -o 'skipped="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
+              echo "- Scénarios exécutés : ${tests:-0}"
+              echo "- Échecs : ${failures:-0}"
+              echo "- Ignorés : ${skipped:-0}"
+            else
+              echo "Aucun rapport Cucumber trouvé."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Vérifier la présence du token Sonar
+        id: sonar
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Cache SonarQube
-        if: env.SONAR_TOKEN != ''
+        if: steps.sonar.outputs.enabled == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.sonar/cache
           key: sonar-${{ runner.os }}
           restore-keys: sonar-${{ runner.os }}
 
+      # Ignoré quand le secret est absent (PR de forks, PR Dependabot)
       - name: Analyse SonarQube et Quality Gate
-        if: env.SONAR_TOKEN != ''
+        if: steps.sonar.outputs.enabled == 'true'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
           mvn -B
-          org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
+          org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar
           -Dsonar.qualitygate.wait=true
 
-#      - name: Build, tests unitaires et scénarios Cucumber
-#        run: mvn -B verify
+      - name: Publier les rapports Cucumber
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-reports
+          path: backend/target/cucumber-reports/
+          if-no-files-found: warn
 
-#      - name: Résumé des scénarios Cucumber
-#        if: always()
-#        run: |
-#          {
-#            echo "## Scénarios Cucumber"
-#            if [ -f target/cucumber-reports/cucumber.xml ]; then
-#              tests=$(grep -o 'tests="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
-#              failures=$(grep -o 'failures="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
-#              skipped=$(grep -o 'skipped="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
-#              echo "- Scénarios exécutés : ${tests:-0}"
-#              echo "- Échecs : ${failures:-0}"
-#              echo "- Ignorés : ${skipped:-0}"
-#            else
-#              echo "Aucun rapport Cucumber trouvé."
-#            fi
-#          } >> "$GITHUB_STEP_SUMMARY"
-#
-#      - name: Publier les rapports Cucumber
-#        if: always()
-#        uses: actions/upload-artifact@v4
-#        with:
-#          name: cucumber-reports
-#          path: backend/target/cucumber-reports/
-#          if-no-files-found: warn
-#
-#      - name: Publier les rapports de tests
-#        if: always()
-#        uses: actions/upload-artifact@v4
-#        with:
-#          name: surefire-reports
-#          path: backend/target/surefire-reports/
-#          if-no-files-found: warn
+      - name: Publier les rapports de tests et de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-and-coverage-reports
+          path: |
+            backend/target/surefire-reports/
+            backend/target/site/jacoco/
+          if-no-files-found: warn

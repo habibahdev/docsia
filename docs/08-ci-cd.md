@@ -107,8 +107,19 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Vérifier la présence du token Sonar
+        id: sonar
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Cache SonarQube
-        if: env.SONAR_TOKEN != ''
+        if: steps.sonar.outputs.enabled == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.sonar/cache
@@ -117,10 +128,12 @@ jobs:
 
       # Ignoré quand le secret est absent (PR de forks, PR Dependabot)
       - name: Analyse SonarQube et Quality Gate
-        if: env.SONAR_TOKEN != ''
+        if: steps.sonar.outputs.enabled == 'true'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
           mvn -B
-          org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
+          org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar
           -Dsonar.qualitygate.wait=true
 
       - name: Publier les rapports Cucumber
