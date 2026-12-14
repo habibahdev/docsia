@@ -119,7 +119,7 @@ public class DocVersion {
 
   @Override
   public boolean equals(Object o) {
-    return this == o || (o instanceof DocVersion v && getId() != null & getId().equals(v.getId()));
+    return this == o || (o instanceof DocVersion v && getId() != null && getId().equals(v.getId()));
   }
 
   @Override

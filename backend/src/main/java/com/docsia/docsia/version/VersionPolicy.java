@@ -18,7 +18,7 @@ public final class VersionPolicy {
 
   public static void requireStable(String version) {
     if (!isStable(version)) {
-      throw new IllegalArgumentException("Version non stable ou invalide : « \" + version + \" »");
+      throw new InvalidVersionException(version);
     }
   }
 
