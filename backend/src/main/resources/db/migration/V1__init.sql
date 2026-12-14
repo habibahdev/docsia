@@ -42,7 +42,7 @@ create table doc_page (
 
 create table ingestion_job (
     id uuid primary key default gen_random_uuid(),
-    technology_id uuid references technology (id),
+    technology_id uuid references technology (id) on delete no action,
     doc_version_id uuid references doc_version (id) on delete set null,
     trigger_type text not null,
     status text not null,

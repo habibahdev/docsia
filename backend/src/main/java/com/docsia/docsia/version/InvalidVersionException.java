@@ -6,7 +6,7 @@ public class InvalidVersionException extends DomainException {
   public InvalidVersionException(String version) {
 
     super(
-        "invalid-version",
+        "version-not-available",
         "La version « %s » est invalide ou n'est pas une version stable.".formatted(version));
   }
 }
