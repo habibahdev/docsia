@@ -226,6 +226,7 @@ Les montées de version de **Spring Boot** et de **Spring AI** sont à traiter e
 - « Automatic Analysis » est **désactivée** côté Sonar (incompatible avec l'analyse CI).
 - Les exclusions de couverture sont dans le `pom.xml` (`sonar.coverage.exclusions`).
 - Sonar complète Copilot et la revue humaine : il détecte bugs, failles, duplication et code smells ; il ne vérifie pas les règles métier (Cucumber) ni les choix d'architecture.
+- Le secret n'est jamais lu dans un if (GitHub l'interdit) : une étape publie un indicateur (steps.sonar.outputs.enabled) et le token n'est exposé qu'aux étapes qui en ont besoin, pas à mvn verify
 
 ## 3. Revue de code GitHub Copilot
 

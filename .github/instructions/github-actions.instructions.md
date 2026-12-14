@@ -11,3 +11,4 @@ applyTo: ".github/workflows/**/*.yml"
 - Filtres paths cohérents avec les checks obligatoires de la protection de main.
 - Les jobs qui appellent Gemini réel ne bloquent jamais une PR et utilisent une clé au quota plafonné.
 - Les noms de jobs correspondent aux checks requis (build-and-test, conventional-title, analyze).
+- Ne jamais référencer secrets.* dans un if : passer par un indicateur (sortie d'étape) ou une variable d'environnement de job ; limiter l'exposition d'un secret aux étapes qui en ont besoin.
