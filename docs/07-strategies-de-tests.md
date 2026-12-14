@@ -153,7 +153,7 @@ Quand la couche service existera : `cucumber-spring` + Testcontainers (`@integra
 | Règle | Seuil |
 |---|---|
 | Scénarios Cucumber (hors `@wip`) | **100 % verts**, bloquants pour le merge |
-| Couverture de lignes (services, hors config/DTO) | ≥ 70 % (JaCoCo, bloquant en CI — à activer en phase 6) |
+| Qualité du code nouveau | **Quality Gate SonarQube respecté** (par défaut : couverture du code nouveau ≥ 80 %, duplication ≤ 3 %, aucun nouveau bug ni nouvelle faille ; seuils à vérifier dans ton organisation Sonar), bloquant en CI |
 | Aucune régression du golden set | Rappel@K et fidélité ne baissent pas de plus de 2 points |
 | Temps de la CI (build + tests) | < 10 minutes |
 | Tests instables (*flaky*) | Corrigés ou mis en quarantaine sous 1 semaine, ticket `FIX-BUG` |
@@ -186,7 +186,7 @@ Déjà dans le `pom.xml` :
 | `spring-boot-testcontainers`, `testcontainers-junit-jupiter`, `testcontainers-postgresql` | Base PostgreSQL/pgvector réelle en test |
 | `cucumber-bom` + `cucumber-java` + `cucumber-junit-platform-engine` | BDD |
 | `junit-platform-suite` | Point d'entrée `RunCucumberTest` |
-| `assertj-core` | Assertions |
+| `assertj-core`, `jacoco-maven-plugin`| Assertions |
 | `spotless-maven-plugin` | Format (hors cycle de build, lancé à la main et en CI) |
 
-À ajouter plus tard : WireMock (phase 3), `cucumber-spring` (scénarios d'intégration), JaCoCo + `maven-failsafe-plugin` (phase 6).
+À ajouter plus tard : WireMock (phase 3), `cucumber-spring` (scénarios d'intégration), maven-failsafe-plugin (phase 6), et ajoute jacoco-maven-plugin.

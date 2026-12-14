@@ -20,6 +20,7 @@ Une décision remplacée n'est pas supprimée : on ajoute une nouvelle ADR qui l
 | 013 | Administration par clé d'API | ✅ |
 | 014 | Hébergement | 🟡 |
 | 015 | Monolithe modulaire | ✅ |
+| 016 | Analyse qualité : SonarQube Cloud | ✅ |
 
 ---
 
@@ -100,3 +101,8 @@ Une décision remplacée n'est pas supprimée : on ajoute une nouvelle ADR qui l
 - **Contexte** : petit projet, un seul déploiement, domaines liés.
 - **Décision** : un backend unique découpé en packages par domaine.
 - **Conséquences** : simplicité d'exploitation et de test ; frontières à protéger par des règles de dépendance (possibilité d'ajouter des tests d'architecture).
+
+### ADR-016 — Analyse qualité : SonarQube Cloud
+- **Contexte** : besoin d'un contrôle automatique de la qualité du code (bugs, failles, duplication, couverture) dans la CI, sans infrastructure supplémentaire à exploiter.
+- **Décision** : SonarQube Cloud, analyse lancée par `backend-ci` après `mvn verify`, couverture fournie par JaCoCo, Quality Gate bloquant via `sonar.qualitygate.wait=true`.
+- **Conséquences** : aucun serveur à maintenir ; dépendance à un service tiers et à ses limites de plan (dépôt privé à vérifier) ; le code est analysé par Sonar. Un SonarQube auto-hébergé reste possible plus tard (même configuration Maven, autre `sonar.host.url`, serveur accessible depuis le runner).
