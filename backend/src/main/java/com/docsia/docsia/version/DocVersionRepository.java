@@ -20,7 +20,7 @@ public interface DocVersionRepository extends JpaRepository<DocVersion, UUID> {
    * À appeler (puis flush) avant de marquer une nouvelle "dernière stable" : l'index unique partiel
    * n'autorise qu'une seule ligne true par technologie.
    */
-  @Modifying
+  @Modifying(flushAutomatically = true, clearAutomatically = true)
   @Query(
       """
         update DocVersion v
