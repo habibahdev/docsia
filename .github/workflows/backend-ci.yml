@@ -23,8 +23,27 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: docsia
+          POSTGRES_USER: docsia
+          POSTGRES_PASSWORD: docsia
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U docsia -d docsia"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      DB_URL: jdbc:postgresql://localhost:5432/docsia
+      DB_USER: docsia
+      DB_PASSWORD: docsia
+      GEMINI_API_KEY: test-key
+
     defaults:
       run:
         working-directory: backend
@@ -42,26 +61,26 @@ jobs:
       - name: Vérifier le format
         run: mvn -B -q spotless:check
 
-#      - name: Build, tests unitaires et scénarios Cucumber
-#        run: mvn -B verify
-#
-#      - name: Résumé des scénarios Cucumber
-#        if: always()
-#        run: |
-#          {
-#            echo "## Scénarios Cucumber"
-#            if [ -f target/cucumber-reports/cucumber.xml ]; then
-#              tests=$(grep -o 'tests="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
-#              failures=$(grep -o 'failures="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
-#              skipped=$(grep -o 'skipped="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
-#              echo "- Scénarios exécutés : ${tests:-0}"
-#              echo "- Échecs : ${failures:-0}"
-#              echo "- Ignorés : ${skipped:-0}"
-#            else
-#              echo "Aucun rapport Cucumber trouvé."
-#            fi
-#          } >> "$GITHUB_STEP_SUMMARY"
-#
+      - name: Build, tests unitaires et scénarios Cucumber
+        run: mvn -B verify
+
+      - name: Résumé des scénarios Cucumber
+        if: always()
+        run: |
+          {
+            echo "## Scénarios Cucumber"
+            if [ -f target/cucumber-reports/cucumber.xml ]; then
+              tests=$(grep -o 'tests="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
+              failures=$(grep -o 'failures="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
+              skipped=$(grep -o 'skipped="[0-9]*"' target/cucumber-reports/cucumber.xml | head -1 | grep -o '[0-9]*')
+              echo "- Scénarios exécutés : ${tests:-0}"
+              echo "- Échecs : ${failures:-0}"
+              echo "- Ignorés : ${skipped:-0}"
+            else
+              echo "Aucun rapport Cucumber trouvé."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
 #      - name: Vérifier la présence du token Sonar
 #        id: sonar
 #        env:
@@ -91,20 +110,20 @@ jobs:
 #          org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar
 #          -Dsonar.qualitygate.wait=true
 #
-#      - name: Publier les rapports Cucumber
-#        if: always()
-#        uses: actions/upload-artifact@v4
-#        with:
-#          name: cucumber-reports
-#          path: backend/target/cucumber-reports/
-#          if-no-files-found: warn
-#
-#      - name: Publier les rapports de tests et de couverture
-#        if: always()
-#        uses: actions/upload-artifact@v4
-#        with:
-#          name: test-and-coverage-reports
-#          path: |
-#            backend/target/surefire-reports/
-#            backend/target/site/jacoco/
-#          if-no-files-found: warn
+      - name: Publier les rapports Cucumber
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-reports
+          path: backend/target/cucumber-reports/
+          if-no-files-found: warn
+
+      - name: Publier les rapports de tests et de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-and-coverage-reports
+          path: |
+            backend/target/surefire-reports/
+            backend/target/site/jacoco/
+          if-no-files-found: warn

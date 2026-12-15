@@ -53,7 +53,7 @@ backend/src/test/
 ### 3.3 Configuration (`src/test/resources/junit-platform.properties`)
 
 ```properties
-cucumber.glue=com.docsia.bdd
+cucumber.glue=com.docsia.docsia.bdd
 cucumber.filter.tags=not @wip
 cucumber.publish.quiet=true
 cucumber.plugin=pretty, \
