@@ -23,8 +23,28 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: docsia
+          POSTGRES_USER: docsia
+          POSTGRES_PASSWORD: docsia
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U docsia -d docsia"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      DB_URL: jdbc:postgresql://localhost:5432/docsia
+      DB_USER: docsia
+      DB_PASSWORD: docsia
+      GEMINI_API_KEY: test-key
+
     defaults:
       run:
         working-directory: backend
