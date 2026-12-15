@@ -1,6 +1,6 @@
 package com.docsia.docsia.conversation;
 
-public record MetadataResponse(
+public record AssistantReply(
     String content,
     String sourcesJson,
     String technologySlug,
