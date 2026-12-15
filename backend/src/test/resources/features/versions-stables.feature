@@ -1,5 +1,5 @@
 # language: fr
-Fonctionnalité: Reconnaisance des versions stables
+Fonctionnalité: Reconnaissance des versions stables
 
 Plan du scénario: Classer un numéro de version
     Quand je vérifie le numéro de version "<version>"

@@ -8,7 +8,7 @@ Soit la technologie "spring-boot" avec les versions suivantes
       | 4.1     | READY    |
       | 4.2     | DEGRADED |
 
-Scénario: Sans version précisée, la dernière version stable dispnible est utilisée
+Scénario: Sans version précisée, la dernière version stable disponible est utilisée
 Quand je résous la version par défaut de "spring-boot"
 Alors la version utilisée est "4.1"
 
