@@ -41,4 +41,9 @@ public final class VersionCatalog {
         .orElseThrow(
             () -> new VersionNotAvailableException(technologySlug, wanted, availableVersions()));
   }
+
+  /** Version proposables, de la plus récente à la plus ancienne. */
+  public List<DocVersion> versions() {
+    return available;
+  }
 }
