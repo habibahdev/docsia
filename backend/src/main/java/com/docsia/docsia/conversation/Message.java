@@ -58,11 +58,11 @@ public class Message {
   }
 
   public static Message assistant(
-      Conversation conversation, String content, MetadataResponse metadata, Instant now) {
+      Conversation conversation, MetadataResponse metadata, Instant now) {
     Message m = new Message();
     m.conversation = Objects.requireNonNull(conversation, "conversation");
     m.role = MessageRole.ASSISTANT;
-    m.content = Objects.requireNonNull(content, "content");
+    m.content = Objects.requireNonNull(metadata.content(), "content");
     m.sources = metadata.sourcesJson();
     m.technologySlug = metadata.technologySlug();
     m.version = metadata.version();
