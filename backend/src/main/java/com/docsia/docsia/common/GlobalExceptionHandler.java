@@ -4,10 +4,12 @@ import java.net.URI;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
@@ -32,7 +34,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
               "conversation-not-found",
               new ErrorRule(HttpStatus.NOT_FOUND, "Conversation introuvable")),
           Map.entry(
-              "version-not-stable",
+              "version-not-available",
               new ErrorRule(HttpStatus.UNPROCESSABLE_CONTENT, "Version indisponible")),
           Map.entry(
               "version-requires-technology",
@@ -60,6 +62,40 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   public ProblemDetail handleUnexpected(Exception exception) {
     log.error("Erreur inattendue", exception);
     return internalError();
+  }
+
+  @Override
+  protected ResponseEntity<Object> handleHandlerMethodValidationException(
+      HandlerMethodValidationException exception,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+
+    ProblemDetail problem =
+        ProblemDetail.forStatusAndDetail(
+            HttpStatus.BAD_REQUEST, "Un ou plusieurs paramètres sont invalides.");
+
+    problem.setType(URI.create(URN_PREFIX + "validation"));
+    problem.setTitle("Erreur de validation");
+
+    return handleExceptionInternal(exception, problem, headers, status, request);
+  }
+
+  @Override
+  protected ResponseEntity<Object> handleTypeMismatch(
+      TypeMismatchException exception,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+
+    ProblemDetail problem =
+        ProblemDetail.forStatusAndDetail(
+            HttpStatus.BAD_REQUEST, "Un ou plusieurs paramètres sont invalides.");
+
+    problem.setType(URI.create(URN_PREFIX + "validation"));
+    problem.setTitle("Erreur de validation");
+
+    return handleExceptionInternal(exception, problem, headers, status, request);
   }
 
   @Override
