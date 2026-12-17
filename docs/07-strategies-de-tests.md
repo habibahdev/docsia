@@ -82,7 +82,8 @@ Règle d'or : **aucun scénario `@wip` ne reste ignoré sans carte Trello associ
 | `resolution-version` | 8 scénarios | Dernière stable par défaut, version précise, versions indisponibles, comparaison numérique, `READY` uniquement, version sans technologie |
 | `ingestion-statut` | 6 exemples + 1 scénario | Seuil de 95 %, pages inchangées comptées comme réussies, arrêt anormal |
 | `conversation-retention` | 5 scénarios | Expiration à 30 jours, prolongation par activité, unicité des identifiants, mémorisation de la portée |
-| **Total** | **33 exécutions** | |
+| `erreurs-api` | 5 exemples + 2 scénarios | Statut HTTP et type d'erreur de chaque erreur métier, aucune fuite de détail interne |
+| **Total** | **40 exécutions** | |
 
 ### 3.6 Ajouter une règle métier
 
@@ -127,7 +128,7 @@ Quand la couche service existera : `cucumber-spring` + Testcontainers (`@integra
 
 ### API
 - Validation (longueurs, UUID, champs manquants) → `400` au format *problem+json*.
-- Erreurs métier → bons codes (`404`, `409`, `422`, `429`, `503`) ; les `code()` des `DomainException` correspondent à `urn:docsia:error:<code>`.
+- Erreurs métier : couvertes en BDD (erreurs-api.feature) et par GlobalExceptionHandlerTest ; chaque code de DomainException doit avoir une règle dans GlobalExceptionHandler, sinon l'erreur devient une 500 interne.`
 - SSE : ordre des événements `meta` → `token`* → `sources` → `done`, et `error` en cas d'échec de flux.
 - Rate limiting : au-delà du seuil → `429` + `Retry-After`.
 - Admin : sans clé → `401`/`404` selon configuration.
