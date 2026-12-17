@@ -59,7 +59,7 @@ public class ConversationService {
   }
 
   /** Retourne l'identifiant du message, destiné à l'événement SSE « meta ». */
-  public UUID addAssistantMessage(UUID conversationId, MetadataResponse reply) {
+  public UUID addAssistantMessage(UUID conversationId, AssistantReply reply) {
     Conversation conversation = requireActive(conversationId);
     Instant now = clock.instant();
     Message saved = messages.save(Message.assistant(conversation, reply, now));
@@ -109,7 +109,9 @@ public class ConversationService {
   }
 
   private Conversation requireActive(UUID conversationId) {
-    return conversations.findByIdAndExpiresAtAfter(conversationId, clock.instant()).orElseThrow();
+    return conversations
+        .findByIdAndExpiresAtAfter(conversationId, clock.instant())
+        .orElseThrow(ConversationNotFoundException::new);
   }
 
   private ConversationState stateOf(Conversation conversation) {

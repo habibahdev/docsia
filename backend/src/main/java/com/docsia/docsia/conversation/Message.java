@@ -57,8 +57,7 @@ public class Message {
     return m;
   }
 
-  public static Message assistant(
-      Conversation conversation, MetadataResponse metadata, Instant now) {
+  public static Message assistant(Conversation conversation, AssistantReply metadata, Instant now) {
     Message m = new Message();
     m.conversation = Objects.requireNonNull(conversation, "conversation");
     m.role = MessageRole.ASSISTANT;
