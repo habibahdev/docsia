@@ -112,12 +112,19 @@ data: {"answered":true,"latencyMs":4120}
   ]
 }
 ```
+
+- `slug` : `[a-z0-9-]{1,50}`, sinon `400 validation`.
+- `latestStableVersion` vaut `null` tant qu'aucune version n'est prête.
+
 Seules les versions `READY` et stables sont listées.
 
 ## 4. Conversations
 
 - `GET /conversations/{id}/messages` → `200` liste chronologique `[{id, role, content, sources, answered, createdAt}]` ; `404` si inconnue ou expirée.
 - `DELETE /conversations/{id}` → `204` (idempotent : `204` même si déjà supprimée).
+- `GET /conversations/{id}/messages` renvoie `Cache-Control: no-store` (l'identifiant est un jeton d'accès).
+- Un `id` qui n'est pas un UUID donne `400 validation`.
+- `sources` est un tableau JSON (copié tel quel depuis la base) ; `null` pour les messages de l'utilisateur.
 
 ## 5. Administration
 
@@ -170,6 +177,7 @@ Format **RFC 9457** (`application/problem+json`, `ProblemDetail` de Spring).
 | 409 | `ingestion-already-running` | Job déjà actif |
 | 422 | `version-not-available` | Version inexistante, non stable ou non indexée |
 | 422 | `version-requires-technology` | `version` fournie sans `technology` |
+| 422 | `no-version-available` | La technologie n'a encore aucune version prête |
 | 429 | `rate-limited` | Trop de requêtes ; en-tête `Retry-After` |
 | 502 | `ai-provider-error` | Réponse invalide de Gemini |
 | 503 | `ai-unavailable` | Gemini indisponible ou quota épuisé (après retries) |

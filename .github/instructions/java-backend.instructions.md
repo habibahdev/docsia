@@ -13,6 +13,7 @@ applyTo: "backend/src/main/java/**/*.java"
 ## Erreurs et temps
 - Erreurs métier : exceptions héritant de DomainException avec un code stable, traduites par un seul @RestControllerAdvice en ProblemDetail. Jamais de stack trace envoyée au client.
 - Pas de Instant.now() dans le domaine : passer un Instant ou injecter un Clock.
+- Tout nouveau code de DomainException doit être ajouté à la table de GlobalExceptionHandler et au scénario erreurs-api.feature ; DomainException.details() sert à exposer des informations complémentaires sans que common ne dépende d'un domaine.`
 
 ## JPA
 - Entités : constructeur protégé sans argument, fabriques métier, associations LAZY, equals/hashCode sur l'identifiant, enums en EnumType.STRING.
