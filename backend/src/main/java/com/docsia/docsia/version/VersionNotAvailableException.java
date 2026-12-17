@@ -2,6 +2,7 @@ package com.docsia.docsia.version;
 
 import com.docsia.docsia.common.DomainException;
 import java.util.List;
+import java.util.Map;
 
 public class VersionNotAvailableException extends DomainException {
   private final List<String> availableVersions;
@@ -16,5 +17,10 @@ public class VersionNotAvailableException extends DomainException {
 
   public List<String> getAvailableVersions() {
     return availableVersions;
+  }
+
+  @Override
+  public Map<String, Object> details() {
+    return Map.of("availableVersions", getAvailableVersions());
   }
 }
